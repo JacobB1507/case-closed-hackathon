@@ -4,9 +4,33 @@ Python client library for the **Case Closed** detective game API.
 
 ## Quickstart
 
+### Option A — install directly (no clone needed)
+
 ```bash
-git clone <repo-url>
-cd detectice-sdk
+pip install git+https://github.com/RailtownAI/case-closed.git
+```
+
+Then set your token in the environment before running:
+
+```bash
+# macOS / Linux
+export DETECTIVE_TOKEN=your_token_here
+
+# Windows PowerShell
+$env:DETECTIVE_TOKEN = "your_token_here"
+```
+
+Or drop it in a `.env` file in your working directory and `python-dotenv` will pick it up automatically:
+
+```
+DETECTIVE_TOKEN=your_token_here
+```
+
+### Option B — clone the repo
+
+```bash
+git clone https://github.com/RailtownAI/case-closed.git
+cd case-closed
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -20,7 +44,7 @@ Copy `.env.example` to `.env` and fill in your token:
 
 ```bash
 cp .env.example .env
-# edit .env and set DETECTIVE_TOKEN=<your token>
+# edit .env and set DETECTIVE_TOKEN=your_token_here
 ```
 
 ## Usage
