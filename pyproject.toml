@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "detectice-sdk"
+version = "0.1.0"
+description = "Python client library for the Case Closed detective game API"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "requests>=2.31",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+agents = [
+    "railtracks",
+    "openai",
+    "ipykernel",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[tool.setuptools]
+py-modules = ["detective_client"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
