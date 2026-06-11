@@ -14,7 +14,11 @@ Load your team token from .env and go:
     result = client.commit(
         culprit_id="char_silas",
         means_id="means_blade",
-        process_explanation="clue_04 places Silas at the scene. clue_S2 is his confession...",
+        evidence_notes=[
+            {"clue_id": "clue_04", "note": "Silas signed the midnight delivery himself, placing him at the warehouse."},
+            {"clue_id": "clue_S2", "note": "He confessed when confronted with the ledger and the knife."},
+        ],
+        process_explanation="Silas arranged the cargo run to lure Marsh, then stabbed him when Marsh threatened to expose the operation.",
     )
 """
 
@@ -148,17 +152,18 @@ class CommitResult(BaseModel):
     submission_id: str
     actions_remaining: int
     process_explanation: str
-    # Public seeds only (None for hidden seeds until reveal):
+    accepted: bool = False
+    # Practice seeds return all fields; scored seeds return only accepted=True until reveal:
     score: float | None = None
     culprit_correct: bool | None = None
     means_correct: bool | None = None
-    similarity_score: float | None = None
-    citation_score: float | None = None
-    key_clues_cited: int | None = None
-    key_clues_total: int | None = None
-    efficiency_bonus: float | None = None
-    # Hidden seeds only:
-    accepted: bool | None = None
+    notes_score: float | None = None
+    explanation_score: float | None = None
+    notes_correct: int | None = None
+    notes_wrong: int | None = None
+    notes_missing: int | None = None
+    efficiency_score: float | None = None
+    actions_used: int | None = None
 
 
 # ── Seeds ──────────────────────────────────────────────────────────────────────
@@ -315,12 +320,26 @@ class DetectiveClient:
         self,
         culprit_id: str,
         means_id: str,
-        process_explanation: str = "",
+        evidence_notes: list[dict],
+        process_explanation: str,
     ) -> CommitResult:
-        """Submit your final answer. Irreversible on hidden seeds."""
+        """Submit your final answer. Irreversible on hidden seeds.
+
+        Args:
+            culprit_id: Exact character ID of the killer (e.g. 'char_silas').
+            means_id: Exact means ID (e.g. 'means_blade').
+            evidence_notes: One note per clue you found. Each element must be a dict
+                with exactly two keys: 'clue_id' and 'note'. The note should explain
+                what the clue proves in context (~120 words). Submit notes for every
+                clue collected — non-key clues are silently ignored; notes on clue IDs
+                you never found, or duplicates, count as wrong and are penalised.
+            process_explanation: Short holistic narrative — who did it, how, and why.
+                No clue IDs. Target ~120 words.
+        """
         args = {
             "culprit_id": culprit_id,
             "means_id": means_id,
+            "evidence_notes": evidence_notes,
             "process_explanation": process_explanation,
         }
         data = self._act("commit", args)

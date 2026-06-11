@@ -77,9 +77,17 @@ obs = client.present("char_mara", ref_id="clue_04")
 result = client.commit(
     culprit_id="char_silas",
     means_id="means_blade",
-    process_explanation="clue_04 places Silas at the scene. clue_S2 is his confession...",
+    evidence_notes=[
+        {"clue_id": "clue_04", "note": "Silas signed the midnight delivery himself, placing him at the warehouse."},
+        {"clue_id": "clue_S2", "note": "He confessed when confronted with the ledger and the knife."},
+    ],
+    process_explanation=(
+        "Silas arranged the cargo run to lure Marsh to the warehouse, then stabbed him "
+        "when Marsh threatened to report the illegal operation to the authorities."
+    ),
 )
-print(f"Score: {result.total_score:.2f}  Correct: {result.correct}")
+print(f"Score: {result.score:.2f}  Culprit correct: {result.culprit_correct}")
+print(f"Notes: {result.notes_score:.2f}  Explanation: {result.explanation_score:.2f}")
 ```
 
 ## Available Seeds

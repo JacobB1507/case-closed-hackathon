@@ -20,6 +20,7 @@ agents = [
     "railtracks",
     "openai",
     "ipykernel",
+    "pyyaml",
 ]
 dev = [
     "pytest>=8.0",
