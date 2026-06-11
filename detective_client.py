@@ -195,7 +195,7 @@ class DetectiveClient:
         base_url: str | None = None,
     ) -> None:
         self.token = token or os.environ["DETECTIVE_TOKEN"]
-        self.base_url = (base_url or os.environ.get("DETECTIVE_BASE_URL", "http://localhost:8000")).rstrip("/")
+        self.base_url = (base_url or os.environ.get("DETECTIVE_BASE_URL", "https://railtracks-case-closed.azurewebsites.net/")).rstrip("/")
         self.session_id: str | None = None
         # Client-side knowledge tracking — updated from each action response
         self.clues_seen: set[str] = set()
