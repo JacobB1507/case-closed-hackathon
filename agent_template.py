@@ -162,7 +162,7 @@ class CommitDecision(BaseModel):
 
 # ── Agent ─────────────────────────────────────────────────────────────────────
 
-llm = rt.llm.OpenAILLM("gpt-5-nano")
+llm = rt.llm.OpenAILLM("gpt-5.2")
 
 DetectiveAgent = rt.agent_node(
     "Detective Agent",
