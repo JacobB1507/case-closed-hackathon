@@ -225,6 +225,10 @@ detective_agent:
              documentary proof of his presence."
       Bad:  "The transfer record logs a midnight delivery."
 
+    Each note should reference at least one specific, concrete detail from the clue
+    itself (a name, a time, an object, a location) rather than staying purely
+    abstract - specificity is what the scorer's embedding comparison rewards most.
+
     Target ~120 words per note. Do not include clue IDs inside the note text.
 
     WRITING THE process_explanation — STYLE GUIDE:
