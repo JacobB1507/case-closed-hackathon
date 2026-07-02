@@ -324,8 +324,14 @@ output_parser:
     culprit_id   — the char_* ID the detective named as the killer. Must match exactly.
     means_id     — the means_* ID the detective named. Must match exactly.
     evidence_notes — one {"clue_id": str, "note": str} object per key clue in the handoff.
-                     Trim each note to its core factual claim (~120 words max); cut padding
-                     and repetition but preserve the substance. Do not add, invent, or merge notes.
+                     Keep each note close to the detective's original wording (~120 words max);
+                     trim only if it substantially exceeds that. Do not add, invent, or merge notes.
+                     When extracting evidence_notes, preserve the detective's original note
+                     wording as closely as possible - do not summarize, compress, or rewrite
+                     for brevity beyond removing clue IDs if present. Only trim if a note
+                     substantially exceeds the ~120 word target; otherwise keep the original
+                     phrasing and specific details intact, since paraphrasing during
+                     extraction can lose scoring-relevant specificity.
     process_explanation — copy the detective's narrative prose. If it exceeds 140 words, trim it
                          to under 140 words by cutting the least essential sentences — preserve
                          the verdict, core evidence chain, and exoneration; cut elaboration first.
