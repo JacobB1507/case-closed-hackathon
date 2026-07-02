@@ -32,6 +32,20 @@ rt.enable_logging()
 # One client per run — tracks session, clues, and inventory automatically
 client = DetectiveClient()
 
+# Module-level register of where each character has been seen.
+# Maps character_id -> location_id, updated on every move_to().
+known_character_locations: dict[str, str] = {}
+
+
+def _location_table() -> str:
+    """Format known_character_locations as a readable string for the agent."""
+    if not known_character_locations:
+        return "Known character locations: none yet."
+    lines = ["Known character locations:"]
+    for char_id, loc_id in known_character_locations.items():
+        lines.append(f"  {char_id} -> {loc_id}")
+    return "\n".join(lines)
+
 
 # ── Tools (game actions) ──────────────────────────────────────────────────────
 
@@ -45,6 +59,9 @@ def move_to(location_id: str) -> str:
         Description of the new location, characters present, and available exits.
     """
     obs: MoveObservation = client.move(location_id)
+    # Record every character seen here into our persistent location register.
+    for char_id in obs.characters_present:
+        known_character_locations[char_id] = location_id
     chars = ", ".join(obs.characters_present) or "nobody"
     exits = ", ".join(obs.exits)
     return (
@@ -52,7 +69,8 @@ def move_to(location_id: str) -> str:
         f"{obs.description}\n"
         f"Characters here: {chars}\n"
         f"Exits: {exits}\n"
-        f"Searchable: {obs.searchable} | Actions left: {obs.actions_remaining}"
+        f"Searchable: {obs.searchable} | Actions left: {obs.actions_remaining}\n"
+        f"{_location_table()}"
     )
 
 
@@ -113,11 +131,15 @@ def present_to_character(character_id: str, ref_id: str) -> str:
     """
     obs: PresentObservation = client.present(character_id, ref_id=ref_id)
     if not obs.accepted or not obs.revealed:
-        return f"Character was not persuaded by '{ref_id}'. Actions left: {obs.actions_remaining}"
+        return (
+            f"Character was not persuaded by '{ref_id}'. Actions left: {obs.actions_remaining}\n"
+            f"{_location_table()}"
+        )
     lines = ["Testimony unlocked:"]
     for clue in obs.revealed:
         lines.append(f"  [{clue.clue_id}] {clue.text}")
     lines.append(f"Actions left: {obs.actions_remaining}")
+    lines.append(_location_table())
     return "\n".join(lines)
 
 
@@ -190,6 +212,7 @@ OutputParser = rt.agent_node(
 async def run_investigation(seed_id: str = "S002") -> dict:
     """Start a session on seed_id, run the agent, and commit the result."""
     session = client.start_session(seed_id)
+    known_character_locations.clear()  # don't leak state between seed runs
     b = session.briefing
 
     obs = session.observation
