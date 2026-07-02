@@ -332,9 +332,11 @@ output_parser:
                      substantially exceeds the ~120 word target; otherwise keep the original
                      phrasing and specific details intact, since paraphrasing during
                      extraction can lose scoring-relevant specificity.
-    process_explanation — copy the detective's narrative prose. If it exceeds 140 words, trim it
-                         to under 140 words by cutting the least essential sentences — preserve
-                         the verdict, core evidence chain, and exoneration; cut elaboration first.
+    process_explanation — Copy the detective's narrative prose verbatim - do not paraphrase,
+                         restructure sentences, or change word choice, even if you think you can
+                         phrase it better. Preserve the original language exactly as written. Only
+                         if it exceeds 140 words, trim the least essential sentence(s), keeping the
+                         verdict and exoneration paragraphs intact and in their original wording.
 
     If the handoff is ambiguous about a field, extract the most explicit value present.
     Do not infer or hallucinate values that are not in the document.
