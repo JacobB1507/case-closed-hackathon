@@ -36,6 +36,9 @@ client = DetectiveClient()
 # Maps character_id -> location_id, updated on every move_to().
 known_character_locations: dict[str, str] = {}
 
+# Every present attempt made this run, as (character_id, ref_id) pairs.
+attempted_presents: set[tuple[str, str]] = set()
+
 
 def _location_table() -> str:
     """Format known_character_locations as a readable string for the agent."""
@@ -130,16 +133,19 @@ def present_to_character(character_id: str, ref_id: str) -> str:
         Any new clues the character reveals, or a note that they were unpersuaded.
     """
     obs: PresentObservation = client.present(character_id, ref_id=ref_id)
+    attempted_presents.add((character_id, ref_id))
     if not obs.accepted or not obs.revealed:
         return (
             f"Character was not persuaded by '{ref_id}'. Actions left: {obs.actions_remaining}\n"
-            f"{_location_table()}"
+            f"{_location_table()}\n"
+            f"You have tried {len(attempted_presents)} present combinations so far this investigation."
         )
     lines = ["Testimony unlocked:"]
     for clue in obs.revealed:
         lines.append(f"  [{clue.clue_id}] {clue.text}")
     lines.append(f"Actions left: {obs.actions_remaining}")
     lines.append(_location_table())
+    lines.append(f"You have tried {len(attempted_presents)} present combinations so far this investigation.")
     return "\n".join(lines)
 
 
@@ -213,6 +219,7 @@ async def run_investigation(seed_id: str = "S002") -> dict:
     """Start a session on seed_id, run the agent, and commit the result."""
     session = client.start_session(seed_id)
     known_character_locations.clear()  # don't leak state between seed runs
+    attempted_presents.clear()  # don't leak present attempts between seed runs
     b = session.briefing
 
     obs = session.observation
