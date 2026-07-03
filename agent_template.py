@@ -268,7 +268,7 @@ async def run_investigation(seed_id: str = "S002") -> dict:
         f"═══ YOUR TASK ═══\n"
         f"Investigate fully, then commit. Write one evidence note per clue you found (what it\n"
         f"proves in context, ~120 words each), then a short holistic narrative with NO clue IDs\n"
-        f"as your process_explanation (~120 words).\n\n"
+        f"as your process_explanation (~180-200 words, hard cap 240).\n\n"
         f"Begin your investigation now."
     )
 

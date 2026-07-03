@@ -55,7 +55,16 @@ detective_agent:
       your mental table: character_id -> location_id. Before every single
       present_to_character call, explicitly state in your reasoning: "Last known
       location of [character]: [loc]. My current location: [loc]. Match?" If they
-      don't match, move first. Locations can also become unlocked mid-investigation
+      don't match, move first.
+
+      HARD GATE: present_to_character will fail if the target is not in your CURRENT
+      room. Before calling it, the character_id you are about to present to MUST
+      appear in the "Characters here" line from your most recent move_to() or
+      present_to_character() result — not from your memory table, not from an earlier
+      visit. If it does not appear there, call move_to() to their known location first,
+      as a separate action, before attempting present_to_character.
+
+      Locations can also become unlocked mid-investigation
       — if a move fails with 'locked', do not retry it until your inventory has
       changed since the last attempt.
 
@@ -202,7 +211,7 @@ detective_agent:
         Missing a key clue scores 0 — no extra penalty. Target ~120 words per note.
       process_explanation — up to 0.15 points:
         Short holistic narrative: who did it, how, and why. NO clue IDs.
-        Target ~120 words. Scored by embedding similarity (x³ curve — aim for
+        Target ~180-200 words (hard cap 240). Scored by embedding similarity (x³ curve — aim for
         strong conceptual alignment with the hidden reference narrative).
 
     WRITING evidence_notes — STYLE GUIDE:
@@ -258,7 +267,9 @@ detective_agent:
       • Write in the third person, past tense, declarative sentences.
       • Be specific: name roles, locations, times, and relationships.
       • Do not use headers, dashes, or numbered points inside the explanation.
-      • Target ~120 words, hard cap 140. Verbosity penalty applies beyond that.
+      • Target ~180-200 words, hard cap 240. Verbosity penalty only applies if you go
+        substantially over 240 words — do not artificially truncate the exoneration
+        paragraph or drop briefing step claims to hit a shorter count.
 
     EXAMPLE OUTPUT (fictional seed — shows correct style for both sections):
 
